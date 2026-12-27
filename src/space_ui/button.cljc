@@ -112,7 +112,7 @@
    (`--dol` on light-on-dark / light-on-light). Root `.svg-icon` rules default
    to LOD stroke/fill unless this modifier or a DOL pane scopes them."
   [icon-kw
-   & [{:keys [:icon/size :comp/pane-style]
+   & [{:keys [:icon/size :icon/line :comp/pane-style]
        :btn/keys
        [css-class title on-click icon-mods
         managed-colors? danger? active? round? inherit-color?]
@@ -133,6 +133,7 @@
       {:icon/active?        active?
        :icon/mods           icon-mods*
        :icon/size           size
+       :icon/line           line
        :icon/danger?        danger?
        :icon/managed-colors managed-colors?})]))
 

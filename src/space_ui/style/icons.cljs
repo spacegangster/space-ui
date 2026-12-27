@@ -43,6 +43,10 @@
         :&--outline.svg-icon--bare-on-dark>svg
         {:fill :none}]]
 
+      ;; drawn on a grid of 24, at its own size
+      [:.svg-icon--lined
+       (mixins/size :24px)]
+
       [:.svg-icon--external
        {:stroke-width 0}]
 

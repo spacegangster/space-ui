@@ -18,7 +18,7 @@ the measures they are built from. The interface of [Lightpad](https://lightpad.a
 | Checkbox, progress bar | `space-ui.inputs.checkbox`, `space-ui.progress-bar` |
 | A checkbox that is a lamp | `space-ui.bulb` |
 | What opens under a row | `space-ui.fold` |
-| Icons | `space-ui.icons` |
+| Icons | `space-ui.icons`; `:icon/line :line/fine` or `:line/bold` gives the set drawn in one hand |
 | Working with Garden, the DOM and class names | `space-ui.primitives`, `util.dom`, `bem` |
 
 What is `.cljc` can also be drawn by a server with Hiccup: icons, buttons, links, the burger, the checkbox and the
@@ -110,7 +110,7 @@ A subscription to [Lightpad](https://lightpad.ai) supports it too.
 
 ## License
 
-MIT, see [LICENSE](LICENSE), but for the artistic components. These are under
+MIT, see [LICENSE](LICENSE), but for some icons and the artistic components. The components are under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), please name the author:
 
 - `src/space_ui/glitch_logo.cljc`
@@ -118,3 +118,6 @@ MIT, see [LICENSE](LICENSE), but for the artistic components. These are under
 - `src/space_ui/isometric_preloader.cljc`
 - `src/space_ui/pulsating_frames.cljc`
 - `src/space_ui/pulsating_frames_2.cljc`
+
+Some of the older icons were made after icons from the Noun Project and are under
+[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Their authors are named in [credits.md](credits.md).

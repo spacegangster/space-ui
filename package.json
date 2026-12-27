@@ -1,6 +1,6 @@
 {
   "name": "space-ui",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "private": true,
   "description": "The dev cards of space-ui, a design system in ClojureScript",
   "license": "MIT",

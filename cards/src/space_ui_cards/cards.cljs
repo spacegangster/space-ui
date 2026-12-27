@@ -7,6 +7,7 @@
             [space-ui.button :as btn]
             [space-ui.fold :as fold]
             [space-ui.icons :as icons]
+            [space-ui.icons-lined :as icons-lined]
             [space-ui.inputs.checkbox :as checkbox]
             [space-ui.inputs.checkbox-switch :as switch]
             [space-ui.inputs.radio-pill-group :as radio-pills]
@@ -129,7 +130,7 @@
    [btn/cta-blue {:btn/label "Send" :comp/pane-style pane-style}]
    [btn/plain {:btn/label "Save a draft" :comp/pane-style pane-style}]
    [btn/textual {:btn/label "Not now" :comp/pane-style pane-style}]
-   [btn/icon :icons/edit {:btn/title "Edit" :comp/pane-style pane-style}]
+   [btn/icon :icons/edit {:icon/size 24 :icon/line :line/bold :btn/title "Edit" :comp/pane-style pane-style}]
    [btn/icon :icons/archive-box {:icon/size 24 :btn/title "Archive" :comp/pane-style pane-style}]])
 
 (defn- links [_]
@@ -267,11 +268,15 @@
 
 ;;; Icons ;;;
 
+(def ^:private icon-ids
+  "The older drawings, without a line, are Lightpad's and not shown"
+  (sort (into (set (keys icons-lined/icons)) (keys icons/icons--line))))
+
 (defn- all-icons [_]
   (let [atom:query (rc/atom "")]
     (fn [pane-style]
       (let [query (str/lower-case (str/trim @atom:query))
-            found (filter #(str/includes? (name %) query) (sort (keys icons/icons)))]
+            found (filter #(str/includes? (name %) query) icon-ids)]
         [:div.stack
          [:input {:type        "search"
                   :class       (cs/calc-input-class pane-style :input.type/text)
@@ -281,7 +286,11 @@
          [:p.t-body-sm {:role "status"} (if (seq found) (str (count found) " icons") "None by that name")]
          [:ul.icons
           (for [id found]
-            ^{:key id} [:li {:title (str id)} [icons/icon id {:icon/size 24}] [:code (name id)]])]]))))
+            ^{:key id} [:li {:title (str id)}
+              [:div {:style {:display "flex" :gap "16px"}}
+               [icons/icon id {:icon/size 24 :icon/line :line/fine}]
+               [icons/icon id {:icon/size 24 :icon/line :line/bold}]]
+              [:code (name id)]])]]))))
 
 
 ;;; The list ;;;
@@ -321,7 +330,7 @@
     :group/about "What has a fill glows under the pointer and for the keyboard. Bare words and icons go from 0.7 to 0.95. Nothing draws a ring."
     :group/cards
     [{:card/id "buttons" :card/name "Buttons" :card/about "Blue is for the one thing the page is for."
-      :card/code "[btn/cta-blue {:btn/label \"Send\"}]\n[btn/plain {:btn/label \"Save a draft\"}]\n[btn/icon :icons/edit]" :card/face buttons}
+      :card/code "[btn/cta-blue {:btn/label \"Send\"}]\n[btn/plain {:btn/label \"Save a draft\"}]\n[btn/icon :icons/edit {:icon/line :line/bold}]" :card/face buttons}
      {:card/id "links" :card/name "Links" :card/about "In a text, or as a box with an icon."
       :card/code "[link/box\n {:comp/label \"With an icon\"\n  :comp/icon  :icons/external\n  :comp/icon-size 16\n  :comp/href  \"/there\"}]" :card/face links}
      {:card/id "burger" :card/name "Burger" :card/about "The menu of a small screen. It turns into a cross."
@@ -362,8 +371,8 @@
    {:group/id "icons" :group/name "Icons"
     :group/about "Thin lines on one square. They take the ink of the pane they are on."
     :group/cards
-    [{:card/id "all-icons" :card/name "All of them" :card/about "Point at one for its whole name."
-      :card/code "[icons/icon :icons/repeat\n {:icon/size 24}]" :card/face all-icons}]}])
+    [{:card/id "all-icons" :card/name "All of them" :card/about "All in one hand, on a grid of 24, with two lines: fine on the left, bold on the right. Point at one for its whole name."
+      :card/code "[icons/icon :icons/repeat\n {:icon/line :line/fine}]\n\n[icons/icon :icons/repeat\n {:icon/line :line/bold}]" :card/face all-icons}]}])
 
 (assert (apply distinct? (mapcat #(cons (:group/id %) (map :card/id (:group/cards %))) groups)))
 

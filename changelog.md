@@ -1,5 +1,10 @@
 # Changes
 
+# 2026-12-27 Sunday, 1.1.0
+- icons : :icon/line, :line/fine or :line/bold, draws an icon in one hand with all the others; 32 of them are drawn anew for it
+- icons-older : the drawings a name gives without a line, in a file of their own; the cards don't show them
+- credits.md : names the authors of the older icons that were made after the Noun Project's
+
 # 2026-12-27 Sunday, 1.0.1
 - button : on a light pane the blue one is paler, so its dark text reads; on a dark pane it is as it was
 - cards : the menu marks the section in view
