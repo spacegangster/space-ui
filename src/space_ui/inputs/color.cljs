@@ -1,5 +1,6 @@
 (ns space-ui.inputs.color
   (:require [reagent.core :as rc]
+            [space-ui.comp-attrs :as cfa]
             [garden.core :as garden]
             [space-ui.tiny.btn :as btn]
             [space-ui.style.mixins :as mixins]
@@ -50,6 +51,7 @@
 
     (fn []
       [:div.color-input
+       (cfa/data 'space-ui.inputs.color/face {})
        [:input.color-input__input
         {:value        @v-atom
          :id           id

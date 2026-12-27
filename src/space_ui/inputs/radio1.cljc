@@ -48,7 +48,7 @@
     :comp/keys
     [on-change on-change--value
      val-parse val-format
-     css-class
+     css-class id-base ; id-base: prefix for the ids, when a page holds two
      options value]
     :as opts}
    atom:val]
@@ -60,19 +60,20 @@
      {:class css-class}
 
      (for [item options]
-       (let [val-str (val-format (:option/value item))]
+       (let [val-str (val-format (:option/value item))
+             item-id (str id-base val-str)]
          ^{:key val-str}
          [:div.radio-item
           [:input.radio-item__input
            (cond->
              {:type      "radio"
-              :id        val-str
+              :id        item-id
               :name      input-name
               :checked   (= (:option/value item) val-selected)
               :value     val-str}
              on-change* (assoc :on-change on-change*))]
           [:label.radio-item__label.button
-           {:for val-str}
+           {:for item-id}
            (:option/label item)]]))]))
 
 

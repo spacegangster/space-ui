@@ -1,14 +1,15 @@
 (ns space-ui.util.dom
   (:require [clojure.string :as s]
             [cljs.reader :as reader]
+            [space-ui.util.ids :as ids]
             [space-ui.const.keycodes :as kc]
-            ["./set-caret-position" :refer [setCaretPosition]]))
+            ["./set-caret-position" :refer [setCaretPosition]])
+  (:import [goog.object]))
 
 (def ^js window ^js js/window)
 (def ^js doc ^js js/document)
 (def ^js doc-el ^js js/document.documentElement)
 (def day-millis (* 86400 1000))
-(def str->id js/parseInt)
 
 (defn- gid [id]
   (.getElementById js/document id))
@@ -16,7 +17,9 @@
 (defn get-body-width []
   (.-width (.getBoundingClientRect (.-body js/document))))
 
-(def jsget goog.object/getValueByKeys)
+(def ^IFn jsget
+  "(jsget obj key1 & keypath)"
+  js/goog.object.getValueByKeys)
 
 
 (defn get-elem-pos [elem]
@@ -55,19 +58,114 @@
 (defn get-viewport-height []
   js/window.innerHeight)
 
-(defn calc-evt-path-js [evt]
+(defn- string-key-memoize
+  "primitive memoize to cache string manipulating functions"
+  [f]
+  ;; not a plain object: a text such as hasOwnProperty or __proto__ would be one of its own names
+  (let [-cache (js/Map.)]
+    (fn [in-str]
+      (if (.has -cache in-str)
+        (.get -cache in-str)
+        (let [v (f in-str)]
+          (.set -cache in-str v)
+          v)))))
+
+
+
+;; HTML decoders
+
+(def ^{:private true} -dom-parser (js/DOMParser.))
+
+(def html-decode->text
+  "Uses an xss-safe DOM parser (doesn't allow inline scripts)"
+  (string-key-memoize
+    (fn html-decode-fn [escaped-html]
+      ;; https://stackoverflow.com/questions/1912501/unescape-html-entities-in-javascript
+      (if (nil? escaped-html)
+        ""
+        (do (assert (string? escaped-html) "escaped-html must be string or nil")
+            (let [doc ^js (.parseFromString -dom-parser escaped-html "text/html")]
+              (aget doc "documentElement" "textContent")))))))
+
+(assert (= "a guidehttps://example.com/walks/"
+           (html-decode->text "<p>a guide</p><p><a href=\"https://example.com/walks/\" target=\"_blank\">https:&#x2F;&#x2F;example.com&#x2F;walks&#x2F;</a></p>")))
+(assert (= "www" (html-decode->text "www")))
+(assert (= "" (html-decode->text nil)))
+(assert (= ["hasOwnProperty" "b" "b"] (mapv html-decode->text ["hasOwnProperty" "b" "b"])))
+
+
+(def html-decode->html
+  "Uses an xss-safe DOM parser (doesn't allow inline scripts)"
+  (string-key-memoize
+    (fn html-decode-fn [escaped-html]
+      ;; https://stackoverflow.com/questions/1912501/unescape-html-entities-in-javascript
+      (if (nil? escaped-html)
+        ""
+        (do (assert (string? escaped-html) "escaped-html must be string or nil")
+            (let [doc ^js (.parseFromString -dom-parser escaped-html "text/html")]
+              (aget doc "body" "innerHTML")))))))
+
+(assert
+  (= "<p>a guide</p><p><a href=\"https://example.com/walks/\" target=\"_blank\">https://example.com/walks/</a></p>"
+     (html-decode->html "<p>a guide</p><p><a href=\"https://example.com/walks/\" target=\"_blank\">https:&#x2F;&#x2F;example.com&#x2F;walks&#x2F;</a></p>")))
+(assert (= "www" (html-decode->html "www")))
+(assert (= "" (html-decode->html nil)))
+
+
+(defn calc-evt-path-js
+  "Returns event bubble path array.
+  [input ... window]
+  The innermost element comes first, window comes last.
+  For FF, Chrome, Safari path is from target element to window"
+  ^js/Array [evt]
   (or (.-path evt)
       (and (.-composedPath evt)
            (.composedPath evt))
       (if-let [native-event (.-nativeEvent evt)]
         (calc-evt-path-js native-event))))
 
-(defn has-class? [elem class-name]
+(defn has-class? [^js/Element elem, class-name]
   (some-> elem (.-classList) (.contains class-name)))
 
-(defn evt-has-in-path? [evt class-name]
-  (let [path (-> evt (jsget "nativeEvent") calc-evt-path-js js->clj)]
-    (some #(has-class? % class-name) path)))
+(defn find-in-path
+  "evt may be react evt or native evt"
+  [^js path-js, ^string class-name]
+  (.find path-js #(has-class? % class-name)))
+
+(defn find-in-evt-path
+  "evt may be react evt or native evt"
+  [^js evt, class-name]
+  (find-in-path (calc-evt-path-js evt) class-name))
+
+(defn closest-parent [^js/Element elem, css-class]
+  (if-not elem
+    nil
+    (if (has-class? elem css-class)
+      elem
+      (recur (.-parentElement elem) css-class))))
+
+
+(defn add-class [^js/Element el, ^js/String css-class]
+  (some-> el (.-classList) (.add css-class))
+  el)
+
+(defn auto-add-class
+  ([^js/Element el, ^js/String css-class]
+   (let [el-has-class? (has-class? el css-class)]
+     (when-not el-has-class?
+       (add-class el css-class))
+     el))
+  ([^js/Element el, ^js/String css-class & classes]
+   (auto-add-class el css-class)
+   (doseq [c classes
+           :when c]
+     (auto-add-class el c))
+   el))
+
+
+
+(defn evt-has-in-path? [^js evt, ^js/String class-name]
+  (boolean (find-in-evt-path evt class-name)))
 
 
 (defn get-element-by-id [id]
@@ -82,7 +180,7 @@
 
 (defn parse-elem-eid [^js/Element elem]
   (let [eid-raw (elem->eid-raw elem)]
-    (or (parse-int-or-nil eid-raw) eid-raw)))
+    (ids/read-id-or-text eid-raw)))
 
 (defn- -reduce-find-data-entity-id [_ el]
   (if (elem->eid-raw el)
@@ -131,10 +229,6 @@
 (defn get-target-value [evt]
   (.. evt -currentTarget -value))
 
-(defn parse-data-id [elem]
-  (if elem
-    (js/parseInt (.. elem -dataset -id))))
-
 (defn- -data-attrs-mapper [[k v]]
   (vector (str "data-" (name k)) v))
 
@@ -146,13 +240,6 @@
 
 (defn is-element? [x]
   (instance? js/HTMLElement x))
-
-(defn closest-parent [elem css-class]
-  (if-not elem
-    nil
-    (if (has-class? elem css-class)
-      elem
-      (recur (.-parentElement elem) css-class))))
 
 (defn camel->dashes
   "Convert camelCase identifier string to hyphen-separated keyword."

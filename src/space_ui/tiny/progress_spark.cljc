@@ -1,5 +1,5 @@
 (ns space-ui.tiny.progress-spark
-  "Please don't change this, it's used in Lightpad"
+  "A thin bar with a spark burning at its end"
   (:require [garden.stylesheet :as gs]
             [space-ui.primitives :as prim]))
 

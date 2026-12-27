@@ -1,12 +1,14 @@
 (ns space-ui.inputs.datepicker-native
   "Bindigns to native datetime picker, yet to polish and test"
   (:require [garden.core :as garden]
+            [space-ui.comp-attrs :as cfa]
             [goog.string :as g.str]
             [garden.stylesheet :as gs]
             [reagent.core :as rc]
             [space-ui.const.keycodes :as kc]
             [space-ui.bem :as bem]
-            [space-ui.util.dom :as dom]))
+            [space-ui.util.dom :as dom]
+            [space-ui.util.dom :as sdom]))
 
 (defn format-for-dt-local [^js/Date d]
   (str ""  (.getFullYear d)
@@ -32,14 +34,8 @@
        (not (ua-has? "Firefox"))))
 
 (defn- on-time-change--native [on-change-external evt]
-  (try
-    (let [v (aget evt "target" "value")
-          ts (js/Date.parse v)]
-      (if (js/isNaN ts)
-        (on-change-external nil)
-        (on-change-external (js/Date. ts))))
-    (catch js/Error err
-      (on-change-external nil))))
+  (let [ts (js/Date.parse (sdom/jsget evt "target" "value"))]
+    (on-change-external (when-not (js/isNaN ts) (js/Date. ts)))))
 
 
 (def style
@@ -75,17 +71,19 @@
     [label
      ui/layout
      ^js/Date value
+     css-class-input
      on-change--value]
     :as prms}]
   (let [state (rc/atom {:value value})
         on-commit-internal  (rc/partial on-time-change--native on-change--value)]
     (fn []
-      [:div.space-ui-input (bem/bem :native-date-time-picker layout)
+      [:div.space-ui-input (cfa/data 'space-ui.inputs.datepicker-native/face (bem/bem :native-date-time-picker layout))
        (if label
          [:label.native-date-time-picker__label label])
        [:input.native-date-time-picker__input
         (let [v (:value @state)]
           {:type         "datetime-local"
+           :class        css-class-input
            :placeholder  (if-not config:supports-input-datetime? "dd/mm/yyyy, --:--")
            :defaultValue (if v (format-for-dt-local v))
            :on-key-down (rc/partial dom/dispatch-on-keycode

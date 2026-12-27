@@ -1,11 +1,9 @@
 (ns space-ui.inputs.date-time
   "Uses datetime-local input"
-  (:require [reagent.dom :as r]
-            [reagent.core :as rc]
+  (:require [reagent.core :as rc]
             [goog.string :as gs]
             [space-ui.const.keycodes :as kc]
-            [space-ui.util.dom :as dom]
-            #_[shared-views.svgs :as svgs]))
+            [space-ui.util.dom :as dom]))
 
 
 (defn- -data-attrs-mapper [[k v]]
@@ -34,11 +32,12 @@
      on-intent
      on-key-down
      process-paste] :as opts}]
-  (let [node          (rc/atom nil)
-        cur-val       (atom nil)
+  (let [atom:node (rc/atom nil)
+        cur-val   (atom nil)
+        set-node! #(reset! atom:node %)
         get-cur-value
         (fn ^js/Date gcv []
-          (if-let [n @node]
+          (if-let [n @atom:node]
             (try
               (js/Date. (.-value n))
               (catch js/Error e
@@ -46,7 +45,7 @@
                 @cur-val))))
 
         on-key-down
-        (dispatch-on-keycode {::kc/enter #(some-> @node (.blur))})
+        (dispatch-on-keycode {::kc/enter #(some-> @atom:node (.blur))})
 
         on-blur-internal
         (if-not on-change
@@ -55,7 +54,7 @@
             (let [parsed-val (get-cur-value)]
               (when (not= parsed-val @cur-val)
                 (on-change {:value  parsed-val
-                            :target @node})))
+                            :target @atom:node})))
             (if on-blur (on-blur))))
 
         on-paste-internal
@@ -69,17 +68,13 @@
                         (process-paste cur-value)
                         cur-value)]
                   (on-change {:value  paste-processed
-                              :target @node}))))))]
+                              :target @atom:node}))))))]
     (rc/create-class
       {:display-name "SpaceUI_Inputs_DateTime"
 
-       :component-did-mount
-       (fn [this]
-         (reset! node (r/dom-node this)))
-
        :should-component-update
        (fn [this cur-argv [f id next-props :as next-argv]]
-         (and (not= @node js/document.activeElement)
+         (and (not= @atom:node js/document.activeElement)
               (not= (get-cur-value) (:value next-props))))
 
        :reagent-render
@@ -93,6 +88,7 @@
            [:input.space-ui-datetime-input
             (cond->
               {:id           id-str
+               :ref          set-node!
                :placeholder  placeholder
                :class        (if css-class (name css-class))
                :type         :datetime-local
@@ -110,21 +106,21 @@
 (defn datepicker
   [{eid :id :keys [due_date] :as task}
    {:keys [on-change] :as opts}]
-  (let [state (rc/atom {::expanded? false
-                        ::input-id (str "task-" eid "-datetime")})
+  (let [state          (rc/atom {::expanded? false
+                                 ::input-id  (str "task-" eid "-datetime")})
         collapse!      #(swap! state assoc ::expanded? false)
         toggle-expand! #(swap! state update ::expanded? not)]
     (fn []
       [:div.space-datepicker
        [:label.space-datepicker__label
-        {:for (::input-id @state)
+        {:for      (::input-id @state)
          :on-click toggle-expand!}
         #_[svgs/icon :icons/calendar {:on-click toggle-expand!}]]
        (if (::expanded? @state)
          [datetime-input (::input-id @state)
-          {:css-class  "space-datepicker__input g-focusable"
-           :on-change  on-change
-           :on-blur    collapse!
-           :autofocus  true
-           :data       {:entity-id eid}
+          {:css-class "space-datepicker__input g-focusable"
+           :on-change on-change
+           :on-blur   collapse!
+           :autofocus true
+           :data      {:entity-id eid}
            :value due_date}])])))

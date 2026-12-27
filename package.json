@@ -1,14 +1,17 @@
 {
   "name": "space-ui",
-  "version": "0.4.3",
-  "author": "Ivan Fedorov [spacegangster]",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The dev cards of space-ui, a design system in ClojureScript",
+  "license": "MIT",
   "scripts": {
-  },
-  "dependencies": {
-    "tinycolor2": "^1.4.1"
+    "cards": "shadow-cljs watch cards",
+    "page": "shadow-cljs release cards --config-merge '{:output-dir \"docs/js\"}' && cp cards/public/index.html docs/index.html"
   },
   "devDependencies": {
-    "shadow-cljs": "^2.13.0",
-    "stylus": "^0.54.7"
+    "react": "^17.0.2",
+    "react-dom": "^17.0.2",
+    "tinycolor2": "^1.4.1",
+    "shadow-cljs": "^2.28.15"
   }
 }

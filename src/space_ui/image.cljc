@@ -7,7 +7,7 @@
 (defn image
   [{:space-ui/keys [alt src css-class widths]
     :or {widths [400 1200 1600 3000]}}]
-  (let [path-components (s/split src #"\/")
+  (let [path-components (s/split src #"/")
         filename (last path-components)
         dirpath (s/join "/" (butlast path-components))
         w-width (fn [w src] (str dirpath "/" "w" w "-" src))
@@ -50,9 +50,9 @@
   (let [loading (cond lazy? "lazy"  eager? "eager"  :else "auto")]
     (if-not sources
       [:picture {:title title :class css-class :loading loading}
-       [:source {:srcset src}]
+       [:source {#?(:clj :srcset :cljs :srcSet) src}]
        [:img {:alt (or alt title) :src src :loading loading}]]
       [:picture {:title title :class css-class :loading loading}
        (for [{:img/keys [srcset w type media]} sources]
-         [:source {:srcset srcset :type type :media media}])
+         [:source {#?(:clj :srcset :cljs :srcSet) srcset :type type :media media}])
        [:img {:alt (or alt title) :src src :loading loading}]])))

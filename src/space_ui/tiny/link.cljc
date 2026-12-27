@@ -19,13 +19,13 @@
 (def color-text--stage-1 (prim/hsl 0 0 99))
 (def color-text--stage-2 (prim/hsl 0 0 95))
 
-(def color-glow--off     (prim/hsl 0 0 93))
-(def color-glow--off:a   (prim/hsla 0 0 93 0.7))
+(def color-glow--off (prim/hsl 0 0 93))
+(def color-glow--off:a (prim/hsla 0 0 93 0.7))
 (def color-glow--stage-1 (prim/hsl 0 0 99))
 (def color-glow--stage-2 (prim/hsl 0 0 95))
 
 (def btn-state--off
-  {:color color-text--off
+  {:color        color-text--off
    :border-color color-glow--off})
 
 (def btn-state--hover
@@ -38,14 +38,14 @@
    :background   (prim/hsla 0 0 0 0.07)})
 
 (def btn-state--focus
- {:color color-text--stage-1
-  :border-color color-glow--stage-1
-  :box-shadow (str "0 0 2px " color-glow--stage-1)})
+  {:color        color-text--stage-1
+   :border-color color-glow--stage-1
+   :box-shadow   (str "0 0 2px " color-glow--stage-1)})
 
 (def btn-state--inviting
-  {:color color-text--stage-2
+  {:color        color-text--stage-2
    :border-color color-glow--stage-2
-   :box-shadow (str "0 0 1px " color-glow--stage-2)})
+   :box-shadow   (str "0 0 1px " color-glow--stage-2)})
 
 (def btn-state--supercta
   {:animation "0.7s ease-in btn--supercta infinite alternate"})
@@ -56,36 +56,44 @@
 (def style-rules
   (list
     (gs/at-keyframes :btn--supercta
-      [:0% btn-state--off]
-      [:100% btn-state--inviting])
+                     [:0% btn-state--off]
+                     [:100% btn-state--inviting])
 
     [:.link
      btn-state--off
      {:border :none}
+     {:font-size :16px}
+     {:line-height 1.4}
      [:&:hover
       :&:focus
       btn-state--focus]
      [:&:active
       btn-state--pressed]
+     [:&--fill
+      {:border :none
+       :place-self :stretch}]
      [:&--box
-      {:padding (sc/d-step-x-px 1 1.5)
+      {:padding        (sc/d-step-x-px 1 1.5)
        :letter-spacing :0.04em
-       :display :inline-block}]
+       :display        :inline-block}]
      [:&--cta
       btn-state--supercta]
      [:&--bordered
       {:display :inline-block
-       :border "1px solid white"}]]))
+       :border  "1px solid white"}]]))
 
 
 (defn inline
   "Plain link"
   [{:link/keys [title on-click class href label attrs goal-id
-                blank? target-blank? outer? colorscheme? underline?
+                blank? target-blank? outer? colorscheme? underline? fill?
                 main? luminous? active?] :as params}]
   (let [css-class
         (-> :link
-            (bem/bem-str {:main main? :active active? :luminous luminous?})
+            (bem/bem-str
+              {:main main? :active active?
+               :mods/fill fill?
+               :luminous luminous?})
             (str (if active? " g-active")
                  (if (not= false underline?) " g-underline")
                  (if colorscheme? " g-colorscheme-control-text")
@@ -105,18 +113,20 @@
 (defn plain
   "Plain link"
   [{:link/keys [title on-click class href label attrs goal-id
-                blank? target-blank? outer? colorscheme? underline?
+                blank? target-blank? outer? colorscheme? underline? remove-nolink? fill?
                 main? luminous? active? round? bordered?] :as params}]
   (let [css-class
         (-> :link
-            (bem/bem-str {:box true
-                          :main main? :round round? :active active?
+            (bem/bem-str {:box      true
+                          :main     main? :round round? :active active?
+                          :mods/fill fill?
                           :luminous luminous? :bordered bordered?})
             (str (if active? " g-active")
+                 (if (not remove-nolink?) " g-nolink")
                  (if underline? " g-underline")
                  (if colorscheme? " g-colorscheme-control-text")
                  (if class (str " " (name class)))))]
-    [:a.g-nolink
+    [:a
      (cond-> {:href         href
               :title        title
               :data-goal-id goal-id
@@ -131,13 +141,14 @@
 (defn box
   "bordered link"
   [{:link/keys [title on-click class css-class href label attrs goal-id
-                blank? target-blank? outer? colorscheme? underline?
+                blank? target-blank? outer? colorscheme? underline? fill?
                 main? luminous? active? round?
                 icon icon-after icon-alt] :as params}]
   (let [css-class
         (-> :link
-            (bem/bem-str {:box true :bordered true
-                          :main main? :round round? :active active?
+            (bem/bem-str {:box      true :bordered true
+                          :main     main? :round round? :active active?
+                          :mods/fill fill?
                           :luminous luminous?})
             (str (if active? " g-active")
                  (if underline? " g-underline")
@@ -171,12 +182,13 @@
   "Box-like link"
   [{:link/keys [icon icon-alt icon-after
                 title on-click class href label attrs goal-id
-                blank? target-blank? outer? colorscheme? underline?
+                blank? target-blank? outer? colorscheme? underline? fill?
                 main? luminous? active? round? bordered?] :as params}]
   (let [css-class
         (-> :link
-            (bem/bem-str {:box true
-                          :main main? :round round? :active active?
+            (bem/bem-str {:box      true
+                          :main     main? :round round? :active active?
+                          :mods/fill fill?
                           :luminous luminous? :bordered bordered?})
             (str (if active? " g-active")
                  (if underline? " g-underline")

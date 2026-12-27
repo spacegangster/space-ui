@@ -22,19 +22,19 @@
 
 (def control--hoverable
   (list
-    {:cursor    :pointer
+    {:cursor     :pointer
      :color      sc/color-control--default
      :stroke     sc/color-control--default
      :fill       sc/color-control--default
      :transition "color .1s ease-in-out, stroke .1s ease-in-out"}
     [:&:hover
-      {:color  sc/color-control--hovered
-       :stroke sc/color-control--hovered
-       :fill   sc/color-control--hovered}]
+     {:color  sc/color-control--hovered
+      :stroke sc/color-control--hovered
+      :fill   sc/color-control--hovered}]
     [:&--active
-      {:color  sc/color-control--active
-       :stroke sc/color-control--active
-       :fill   sc/color-control--active}]))
+     {:color  sc/color-control--active
+      :stroke sc/color-control--active
+      :fill   sc/color-control--active}]))
 
 (def control--hoverable--fade-020
   (list
@@ -53,26 +53,26 @@
      {:opacity 1}]))
 
 (def hint
-  {:font-size sc/dim-fs-hint
+  {:font-size   sc/dim-fs-hint
    :font-weight 400
    :line-height 1.2
-   :opacity 0.3})
+   :opacity     0.3})
 
 (defn fullscreen [& [dim-space]]
   (let [dim-space (or dim-space "0px")]
-    {:position  :fixed
-     :top       dim-space
-     :bottom    dim-space
-     :left      dim-space
-     :right     dim-space}))
+    {:position :fixed
+     :top      dim-space
+     :bottom   dim-space
+     :left     dim-space
+     :right    dim-space}))
 
 (defn fullscreen-abs [dim-space]
   (let [dim-space (or dim-space "0px")]
-    {:position  :absolute
-     :top       dim-space
-     :bottom    dim-space
-     :left      dim-space
-     :right     dim-space}))
+    {:position :absolute
+     :top      dim-space
+     :bottom   dim-space
+     :left     dim-space
+     :right    dim-space}))
 
 (def button--round
   [:&
@@ -80,7 +80,7 @@
     :width         :25px
     :border-radius :50%
     :border        (str "1px solid " sc/color-control--textual-default)
-    :padding        0}
+    :padding       0}
    [:&:hover
     {:border-color sc/color-control--textual-hovered}]])
 
@@ -90,8 +90,8 @@
 (def color-text-radiance--stage-2 (prim/hsla 0 0 100 0.9))
 
 (def text-radiance--on
-  {:color        color-text-radiance--stage-2
-   :text-shadow  (str "0 0 2px "color-text-radiance--stage-2)})
+  {:color       color-text-radiance--stage-2
+   :text-shadow (str "0 0 2px " color-text-radiance--stage-2)})
 
 (def text-radiance
   [:&
@@ -101,12 +101,16 @@
     text-radiance--on]])
 
 
-(def ^{:doc ""} size #'mm/size)
+(def
+  ^{:arglists
+    '([^number w] [w h])}
+  size
+  #'mm/size)
 
 ;(alter-meta! #'size assoc :doc "ee")
 ;(meta #'size)
 #_(let [m (meta #'mm/size)]
-    (def ^{:doc (:doc m)
+    (def ^{:doc      (:doc m)
            :arglists (:arglists m)}
       size #'mm/size))
 
@@ -115,9 +119,9 @@
   {:grid-area "1 / 1 / last-line / end"})
 
 (defn focusable [& [color-bg-focused]]
-  (let [color-bg-focused (or color-bg-focused sc/color-lightable--rank-1)]
-   [:&.g-focus
-    {:background color-bg-focused}]))
+  (let [color-bg-focused (or color-bg-focused sc/hsl:lightable--rank-1)]
+    [:&.g-focus
+     {:background color-bg-focused}]))
 
 
 (def persistence-indicated--focus
@@ -141,14 +145,14 @@
 
 (def filler
   (let [own-rules
-        {:height          "calc(100vh - 112px)"
-         :display         :flex
-         :align-items     :center
-         :line-height     :1.6
-         :justify-content :center
-         :background      sc/color-lightable--filler
-         :padding         (str "0 " sc/dim-item-side-pad)
-         :color           sc/color-text--placeholders}]
+        {; :height      "calc(100vh - 112px)"
+         :height      "calc(100vh - 222px)"
+         :line-height :1.6
+         :display     :grid
+         :place-items :center
+         :background  sc/color-lightable--filler
+         :padding     (prim/join-dims :4step sc/dim-item-side-pad)
+         :color       sc/color-text--placeholders}]
     (into (list own-rules) mm/pane)))
 
 (def filler--transparent
@@ -174,28 +178,32 @@
      hover-state?
      important?]
     :or {base-alpha--glow 0.44}}]
-  (let [tc-inst      (tc color-base)
-        sel-base     (str "." base-class)
-        props-n      (count props)
+  (let [tc-inst                (tc color-base)
+        sel-base               (str "." base-class)
+        props-n                (count props)
         ;
-        reg-alpha    (or base-alpha--glow 0.44)
-        hover-parent-alpha    (* 1.2 base-alpha--glow)
-        hover-alpha    (* 1.5 base-alpha--glow)
+        reg-alpha              (or base-alpha--glow 0.44)
+        hover-parent-alpha     (* 1.2 base-alpha--glow)
+        hover-alpha            (* 1.5 base-alpha--glow)
         ;
-        color-reg    (-> tc-inst ^js .clone (^js .setAlpha reg-alpha) ^js .toHslString)
-        color-reg--opacit    (-> tc-inst ^js .clone (^js .setAlpha 0) ^js .toHslString)
-        color-hover--by-parent  (-> tc-inst ^js .clone (^js .lighten 10) (^js .setAlpha hover-parent-alpha) ^js .toHslString)
-        color-hover  (-> tc-inst ^js .clone (^js .lighten 10) (^js .setAlpha hover-alpha) ^js .toHslString)
-        color-active (-> tc-inst ^js .clone (^js .lighten 20) (^js .setAlpha 1) ^js .toHslString)]
+        color-reg              (-> tc-inst ^js .clone (^js .setAlpha reg-alpha) ^js .toHslString)
+        color-reg--opacit      (-> tc-inst ^js .clone (^js .setAlpha 0) ^js .toHslString)
+        color-hover--by-parent (-> tc-inst ^js .clone (^js .lighten 10) (^js .setAlpha hover-parent-alpha) ^js .toHslString)
+        color-hover            (-> tc-inst ^js .clone (^js .lighten 10) (^js .setAlpha hover-alpha) ^js .toHslString)
+        color-active           (-> tc-inst ^js .clone (^js .lighten 20) (^js .setAlpha 1) ^js .toHslString)
+
+        color-reg' (str color-reg (if important? " !important"))
+        color-active' (str color-active (if important? " !important"))]
+
     (list
       [sel-base
        (str sel-base ":visited")
-       {:cursor     :pointer
-        :background :none
+       {:cursor      :pointer
+        :background  :none
         :text-shadow (str "0 0 0px " color-reg--opacit)
-        :transition "all .2s ease-in-out"
+        :transition  "all .2s ease-in-out"
         :will-change "color stroke fill text-shadow"}
-       (zipmap props (repeat props-n (str color-reg (if important? " !important"))))]
+       (zipmap props (repeat props-n color-reg'))]
 
 
       (if hover-state?
@@ -210,7 +218,7 @@
       [(str sel-base "--active")
        (str sel-base "--active:visited")
        (str sel-base ".g-active")
-       (zipmap props (repeat props-n color-active))
+       (zipmap props (repeat props-n color-active'))
        {:text-shadow (str "0 0 1px " color-active)}])))
 
 
@@ -242,7 +250,7 @@
        (str sel-base "--active:visited")
        (str sel-base ".g-active")
        (zipmap props (repeat props-n color-active))
-       {:box-shadow :none
+       {:box-shadow  :none
         :font-weight 600}])))
 
 
@@ -267,8 +275,7 @@
 (def placeholded
   [["&:empty::before"
     {:content "attr(placeholder)"
-     #_ #_
-     :color c/color-text--placeholders
-     :color c/color-text--placeholders2}]
+     #_#_:color c/color-text--placeholders
+     :color   c/color-text--placeholders2}]
    ["&:focus:empty::before"
     {:content ""}]])

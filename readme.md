@@ -1,68 +1,120 @@
-# Space UI
-A collection of styled cljs/cljc components and inputs.
+# space-ui
 
-These components are used in [Lightpad's](https://lightpad.ai) UI system.
+A design system in ClojureScript: panes of tinted glass, light instead of borders, inputs, marks and
+the measures they are built from. The interface of [Lightpad](https://lightpad.ai) is made of it.
 
-![look and feel 1](https://github.com/spacegangster/space-ui/blob/master/resources/inputs.png?raw=true)
+**[See the cards](https://spacegangster.github.io/space-ui/)**, all of them live, on five grounds.
 
 
-## Usage
-Browse namespaces, require a namespace, use `face`
+## What is in it
+
+| | where |
+|---|---|
+| Colours, ink and paper, the light on a pane | `space-ui.style.color-core` |
+| How clear a pane may be over a gradient, so that its text still reads | `space-ui.style.panes` |
+| Spacing, type, corners and shadows, motion | `space-ui.style.spacings`, `font-config`, `core-styles`, `motion` |
+| Buttons, links, the burger | `space-ui.button`, `link`, `burger` |
+| Text, select, pills, switch, dates, colour | `space-ui.inputs.*` |
+| Checkbox, progress bar | `space-ui.inputs.checkbox`, `space-ui.progress-bar` |
+| A checkbox that is a lamp | `space-ui.bulb` |
+| What opens under a row | `space-ui.fold` |
+| Icons | `space-ui.icons` |
+| Working with Garden, the DOM and class names | `space-ui.primitives`, `util.dom`, `bem` |
+
+What is `.cljc` can also be drawn by a server with Hiccup: icons, buttons, links, the burger, the checkbox and the
+progress bar. Call the function there, `(btn/plain {…})`, since Hiccup takes no component in a vector. The website of
+Lightpad is made that way.
+
+It holds no parts of Lightpad itself, such as its notes or its calendar.
+
+
+## Use
+
+With `deps.edn`, by the commit you want:
+
+```clj
+{:deps {io.github.spacegangster/space-ui {:git/sha "…"}}}
+```
+
+From npm it needs `react` and `react-dom` 17, and `tinycolor2`.
+
+Put the styles on the page once. Then require a namespace and use its `face`:
 
 ```clj
 (ns app.views.form
-  (:require [space-ui.inputs.text :as inputs.text]))
+  (:require [space-ui.button :as btn]
+            [space-ui.inputs.text :as text]
+            [space-ui.style.core-styles :as cs]
+            [space-ui.style.sheet :as sheet]))
 
 (defn form [user]
-  [:form
-    [inputs.text/face
-     {:comp/label "Username"
-      :comp/name "username"
-      :comp/value (:username user)
-      :comp/on-change--value update-atom}]])
+  (let [pane-style :pane-style/light-on-dark]
+    [:div {:style {:min-height  "100vh"
+                   :padding     "64px 16px"
+                   :box-sizing  "border-box"
+                   :font-family "system-ui"
+                   :background  "linear-gradient(160deg, hsl(205, 38%, 24%), hsl(38, 22%, 56%))"}}
+     [:style sheet/css]
+     [:form {:class (cs/calc-pane-class pane-style)
+             :style {:display "flex" :gap "16px" :padding "24px"}}
+      [text/face
+       {:comp/value            (:user/name user)
+        :comp/css-class        (cs/calc-input-class pane-style :input.type/text)
+        :comp/on-change--value save-name!}]
+      [btn/cta-blue {:btn/label "Save" :comp/pane-style pane-style}]]]))
 ```
 
-
-## Whys
-- I want my components to have options / parameters as maps.
-- I also want these maps keys to be namespaced.
-- I don't see this in re-com.
-- I want Grid CSS system with classes and modifiers
-Also I think CSS Grid is more expressive than Flexbox, but I haven't documented layout classes yet.
+`:pane-style/light-on-dark` is a light pane for a deep gradient, `:pane-style/dark-on-light` a dark one for a pale
+gradient.
 
 
-## Docs
-General docs are yet to be done.
-But I've tried to leave good docstrings for every component.
+## The rules it follows
 
-You can see it in action in Lightpad.ai UI.
+- **Light, not lines.** A pane that is pointed at, edited or chosen has a light laid over it. It gets no border and never
+  turns darker.
+- **One ink.** What stands on a pane takes its colour from the pane, `(cc/->ink 0.75)`, so one rule serves both kinds.
+- **A grid of 8**, or its half.
+- **Glow, not a ring**, for the pointer and for the keyboard. Bare words and icons go from 0.7 to 0.95 instead.
+- **Blue is for the one thing to do.** What is chosen is clear glass.
+- **What opens also closes**: it goes back the way it came. With reduced motion it stands still.
 
 
-## Support me
-Hey I'm using it myself for my projects, then update these docs during the rare moments of pure bliss.
+## Why
+
+- Components take one map, with namespaced keys: `:comp/label`, `:btn/on-click`. They grep to their owner.
+- Styles are data too, next to the component they belong to.
+
+
+## Work on it
+
+```bash
+npm install
+npm run cards     # http://localhost:8790, follows your edits
+npm run page      # writes the page for GitHub Pages to docs/
+```
+
+`?card=checkbox` shows one card alone, `?ground=salt` lays it on another ground.
+
+The code is developed inside Lightpad and copied here. What changed: [changelog.md](changelog.md).
+
+
+## Support
+
+I'm using it myself for my projects.
 
 BTC 1EzwGRMQwZy8hooLJL2X2QfhTZfpk4xhPD
 ETH 0x9B714c5e3FF1b4a52f937A831d61e88a0D4A95E0
 
-Support me and I'll do the docs and demo, thanks.
-
-You can also buy a subscription on Lightpad.ai to support me.
+A subscription to [Lightpad](https://lightpad.ai) supports it too.
 
 
 ## License
-MIT
 
+MIT, see [LICENSE](LICENSE), but for the artistic components. These are under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), please name the author:
 
-## Artistic components license
-
-Components listed below are under
-Attribution 4.0 International (CC BY 4.0).
-
-I ask for attribution if you use one of the artistic components below:
-  - space_ui/glitch_logo.cljc
-  - space_ui/perspective_oscillator.cljc
-  - space_ui/isometric_preloader.cljc
-  - space_ui/pulsating_frames.cljc
-  - space_ui/pulsating_frames_2.cljc
-
-[More info](https://creativecommons.org/licenses/by/4.0/)
+- `src/space_ui/glitch_logo.cljc`
+- `src/space_ui/perspective_oscillator.cljc`
+- `src/space_ui/isometric_preloader.cljc`
+- `src/space_ui/pulsating_frames.cljc`
+- `src/space_ui/pulsating_frames_2.cljc`

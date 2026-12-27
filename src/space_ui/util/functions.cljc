@@ -54,7 +54,37 @@
 
 (defn format-csv [vec]
   (str/join "," vec))
-
 (assert (= "1,2,3" (format-csv [1 2 3])))
 
 
+(defn map-values
+  ([map-fn map]
+   (persistent!
+     (reduce-kv
+       (fn [map k v] (assoc! map k (map-fn v)))
+       (transient {})
+       map)))
+  ([map-fn map selected-keys]
+   (persistent!
+     (reduce
+       (fn [new-map k] (assoc! new-map k (map-fn (get map k))))
+       (transient map)
+       selected-keys))))
+
+(defn keepv [f coll]
+  (persistent!
+    (reduce
+      (fn [coll v]
+        (if-let [v' (f v)]
+          (conj! coll v')
+          coll))
+      (transient [])
+      coll)))
+
+(assert (= [:dang] (keepv (fn [[k v]] (if v k)) {:dang 1 :bang false})))
+
+
+(defn get-bundle
+  "The words of a locale, English when it has none"
+  [locales locale]
+  (get locales locale (:locale/en-us locales)))

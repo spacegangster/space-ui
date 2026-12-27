@@ -2,9 +2,9 @@
   "A list of JS standard keycodes")
 
 (def kc->kw
-  {3  ::break
-   8  ::backspace-or-delete
-   9  ::tab
+  {3   ::break
+   8   ::backspace ; or delete
+   9   ::tab
    12  ::clear
    13  ::enter
    16  ::shift
@@ -22,10 +22,10 @@
    34  ::page-down
    35  ::end
    36  ::home
-   37  ::left-arrow
-   38  ::up-arrow
-   39  ::right-arrow
-   40  ::down-arrow
+   37  ::arrow-left
+   38  ::arrow-up
+   39  ::arrow-right
+   40  ::arrow-down
    41  ::select
    42  ::print
    45  ::insert
@@ -75,50 +75,61 @@
    97  ::numpad-1
    98  ::numpad-2
    99  ::numpad-3
-   100  ::numpad-4
-   101  ::numpad-5
-   102  ::numpad-6
-   103  ::numpad-7
-   104  ::numpad-8
-   105  ::numpad-9
-   106  ::multiply
-   107  ::add
-   109  ::subtract
-   110  ::decimal-point
-   111  ::divide
-   112  ::f1
-   113  ::f2
-   114  ::f3
-   115  ::f4
-   116  ::f5
-   117  ::f6
-   118  ::f7
-   119  ::f8
-   120  ::f9
-   121  ::f10
-   122  ::f11
-   123  ::f12
-   124  ::f13
-   125  ::f14
-   126  ::f15
-   127  ::f16
-   128  ::f17
+   100 ::numpad-4
+   101 ::numpad-5
+   102 ::numpad-6
+   103 ::numpad-7
+   104 ::numpad-8
+   105 ::numpad-9
+   106 ::multiply
+   107 ::add
+   109 ::subtract
+   110 ::decimal-point
+   111 ::divide
+   112 ::f1
+   113 ::f2
+   114 ::f3
+   115 ::f4
+   116 ::f5
+   117 ::f6
+   118 ::f7
+   119 ::f8
+   120 ::f9
+   121 ::f10
+   122 ::f11
+   123 ::f12
+   124 ::f13
+   125 ::f14
+   126 ::f15
+   127 ::f16
+   128 ::f17
 
-   129  ::f18
-   130  ::f19
-   131  ::f20
-   132  ::f21
-   133  ::f22
-   134  ::f23
-   135  ::f24
-   144  ::num-lock
-   145  ::scroll-lock
-   166  ::page-backward
-   167  ::page-forward
-   168  ::refresh
-   172  ::home-key
-   187  ::equals
-   189  ::minus
-   174  ::decrease-volume-level
-   175  ::increase-volume-level
-   225  ::altgr})
+   129 ::f18
+   130 ::f19
+   131 ::f20
+   132 ::f21
+   133 ::f22
+   134 ::f23
+   135 ::f24
+   144 ::num-lock
+   145 ::scroll-lock
+   166 ::page-backward
+   167 ::page-forward
+   168 ::refresh
+   172 ::home-key
+   186 ::semicolon
+   187 ::equals
+   188 ::comma
+   189 ::minus
+   174 ::decrease-volume-level
+   175 ::increase-volume-level
+   225 ::altgr})
+
+
+(def input-kc?
+ #{::spacebar ::insert ::delete
+   ::0 ::1 ::2 ::3 ::4 ::5 ::6 ::7 ::8 ::9
+   ::a ::b ::c ::d ::e ::f ::g ::h ::i ::j ::k ::l ::m
+   ::n ::o ::p ::q ::r ::s ::t ::u ::v ::w ::x ::y ::z
+   ::numpad-0 ::numpad-1 ::numpad-2 ::numpad-3 ::numpad-4 ::numpad-5 ::numpad-6 ::numpad-7 ::numpad-8 ::numpad-9
+   ::multiply ::add ::subtract ::decimal-point ::divide ::semicolon ::equals ::comma ::minus})

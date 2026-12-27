@@ -13,7 +13,7 @@
   article, aside, canvas, details, embed,
   figure, figcaption, footer, header, hgroup,
   menu, nav, output, ruby, section, summary,
-  time, mark, audio, video, button, input {
+  time, mark, audio, video, button, input, textarea {
     margin: 0;
     background: none;
     padding: 0;
@@ -27,7 +27,7 @@
   button {
     letter-spacing: inherit;
   }
-  html, body {
+  html, body, #root {
     line-height: 1;
     border-radius: 0;
   }

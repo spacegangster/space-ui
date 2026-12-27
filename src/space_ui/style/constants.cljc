@@ -1,7 +1,7 @@
 (ns space-ui.style.constants
-  (:require [space-ui.primitives :as prim]
-            [clojure.string :as str]))
-
+  (:require [clojure.string :as str]
+            [space-ui.primitives :as prim]
+            [space-ui.util.functions :as ui.f]))
 
 
 ;;;;; Colors ;;;;;
@@ -41,6 +41,7 @@
   (prim/hsl 220, 78, 89))
 (def color:border:control-on-pane "hsl(0, 0%, 80%)")
 (def color:border:btn-round-on-pane "hsl(0, 0%, 65%)")
+(def color:border:field-group-on-pane "hsl(0, 0%, 85%)")
 
 (def color:bg:pane-on-light
   "on a light gradient pane loses it's light gaining properties"
@@ -52,28 +53,30 @@
   (prim/hsla 0, 20, 94, 0.5))
 
 
+;; lightable opaque system
 (def color-lightable
-  (prim/hsl  0, 20, 94))
-
-(def color-lightable-a--base
-  "lightable pane base color"
-  (prim/hsla 0, 20, 94, 0.7))
-
-(def color:lightable--rank-2
-  "lightable pane light focus"
-  (prim/hsla 0, 37, 94, 0.81))
-
+  (prim/hsl  0, 0, 94))
+(def color-lightable--bg
+  (prim/hsl  0, 0, 91))
 (def color:lightable-opaque--rank-2
   "lightable pane light focus"
-  (prim/hsl 0, 37, 96))
-
-(def color-lightable--rank-1
-  "lightable pane full focus color"
-  (prim/hsla 0, 40, 94, 0.9))
-
+  (prim/hsl 0, 7, 96))
 (def color:lightable-opaque--rank-1
   "lightable pane full focus color"
-  (prim/hsl 0, 40, 99))
+  (prim/hsl 0, 10, 99))
+
+
+;; lightable transparent system
+
+(def hsl:lightable-a--base
+  "lightable pane base color"
+  {:h 0, :s 0, :l 95, :a 0.86})
+(def hsl:lightable--rank-2
+  "lightable pane light focus"
+  {:h 0, :s 7 :l 94, :a 0.82})
+(def hsl:lightable--rank-1
+  "lightable pane full focus color"
+  {:h 0, :s 10 :l 94, :a 0.95})
 
 
 (def color-focus--plane   (prim/hsla 0, 40, 97, 0.8))
@@ -146,6 +149,11 @@
 (defn autopx [v]
   (cond-> v (number? v) (str "px")))
 
+(defn pixelize
+  "takes a map, appends \"px\" to numeric values, making them suitable for :style"
+  [style-map]
+  (ui.f/map-values autopx style-map))
+
 (defn perc [s]
   (str s "%"))
 
@@ -176,11 +184,21 @@
                        (map d-step-x-px step-values)))))
 
 (def step-x
-  "Alias for d-step-x-px"
+  "Alias for d-step-x-px
+   (step-x 5) ; -> \"40px\""
   d-step-x-px)
 
+(def parse-int
+  #?(:cljs js/parseInt :clj #(Long/parseLong %)))
+
+(defn- auto-expand-step [s]
+  (cond-> s
+          (and (string? s) (re-find #"s$" s))
+          (-> (str/replace #"s$" "") (parse-int) (d-step-x-px))))
+
 (defn dims [& vals]
-  (str/join " " (mapv (comp autopx prim/autoname) vals)))
+  (str/join " " (mapv (comp autopx auto-expand-step prim/autoname) vals)))
+(assert (= "24px 1fr 3px" (dims :3s :1fr 3)))
 
 (defn min-max [min max]
   (str "minmax(" (prim/autoname min) ", " (prim/autoname max) ")"))
@@ -188,9 +206,10 @@
 (def dim:radius2                       (d-step-x-px 0.5))
 (def dim-grid-halfstep         (/ dim-step 2))
 (def dim-grid-halfstep-px      (px dim-grid-halfstep))
-(def dim-grid-header-height-px         (d-step-x-px 6))
+(def dim-grid-header-height-px         (d-step-x-px 6.5))
 (def dim-grid-footer-height-px         (d-step-x-px 6))
-(def dim:grid:nav-item-height-px       (d-step-x-px 6))
+(def dim:grid:nav-item-height-px       (d-step-x-px 6.5))
+(def dim:grid:nav-mini-height-px       (d-step-x-px 4))
 ;(def dim-grid-footer-height--mobile-px (d-step-x-px 8))
 (def dim-grid-footer-height--mobile-px (d-step-x-px 8.5))
 
@@ -202,8 +221,9 @@
 (def dim-root-pad--mobile-px         dim-grid-halfstep-px)
 (def dim-root-pad-bottom--mobile-px  dim-grid-halfstep-px)
 
-(def dim-fs-control--default    "13.5px")
-(def dim-fs-control--larger     "16px")
+(def dim-fs-control--smaller    "13.5px")
+(def dim-fs-control--standard   "16px")
+(def dim-fs-control--standard+  "18px")
 (def dim-fs-content "16px")
 (def dim-fs-task  dim-fs-content)
 (def dim-fs-subtask  "14px")
@@ -237,13 +257,16 @@
    aspect ratio 12/10"
   (px dim-bp-slim))
 
+(def mq:wider-than-narrow-desktop
+  [{:min-width dim-bp-slim-px}])
+
 (def dim-bp-slim-height-px
   "for narrow desktop around 1100px
    aspect ratio 12/10"
   (px (* dim-bp-slim (/ 10 12))))
 
 (def dim-bp-mobile "768"  768)
-(def dim-bp-mobile-px "768"  (px dim-bp-mobile))
+(def dim-bp-mobile-px "768px (str)"  (px dim-bp-mobile))
 
 (def dim-bp-ipad-width--landscape "1024"  1024)
 (def dim-bp-ipad-width--landscape-px "1024px"  "1024px")
@@ -328,6 +351,10 @@
   "wider than ipad portrait (width > 768px) (mobile tabs off)"
   [{:min-width (px (inc dim-bp-mobile))}])
 
+(def mq:wider-than-ipad-landscape
+  "wider than ipad landscape (width > 1024px) (mobile tabs off)"
+  [{:min-width (px (inc dim-bp-ipad-width--landscape))}])
+
 (def mq:wider-than-ipad-portrait-but-short
   "Weird window configuration when it's a bit wider than ipad, yet short"
   [{:min-width  (px (inc dim-bp-mobile))
@@ -348,6 +375,8 @@
 
 
 (def mq-proper-laptop+widescreen
+  "1400px width
+   ar 14/10"
   [{:min-width dim-bp-wide-screen-px}
    {:min-width        dim-bp-laptop-px
     :min-aspect-ratio "14 / 10"}])
@@ -364,6 +393,9 @@
 (def z-layers-1               50)
 (def z-layers-exit            51)
 (def z-root-status            52)
+;; a popover belongs to a card, and a card can be on a layer
+(def z-popover--scrim         53)
+(def z-popover                54)
 
 (def z-central-entities        1)
 (def z-central-tf-branches    30)

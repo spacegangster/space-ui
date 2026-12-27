@@ -2,6 +2,7 @@
   (:require [space-ui.bem :as bem]
             [space-ui.style.main-mixins :as mm]
             [space-ui.style.constants :as sc]
+            [space-ui.tiny.link :as link]
             [space-ui.primitives :as prim]
             [space-ui.svgs :as svgs]))
 
@@ -26,12 +27,12 @@
 (def style-rules
   [:.btn
    mm/pane-frame
+   link/btn-state--off
    {:display         :inline-flex
     :align-items     :center
     :justify-content :center
-    :font-size       :14px
+    ; :font-size       :16px
     :line-height     1.2
-    :color           sc/color-text
     :cursor          :pointer
     :border          "1px solid"
     :padding         (sc/d-step-x-px 1 1.5)}
@@ -44,7 +45,8 @@
      :border    :none
      :color     sc/color-control--textual-default}
     [:&:hover
-     {:color sc/color-control--textual-hovered}]]
+     link/btn-state--hover]]
+
 
    [:&:active
     :&--active
@@ -81,7 +83,7 @@
      tooltip title tabindex type attrs]
     :as params}]
   [:button.btn
-   (cond-> {:class        (str (bem/bem-str :btn mods) " " css-class)
+   (cond-> {:class        (str (bem/bem-str :btn mods) " " (prim/autoname css-class))
             :title        (or title tooltip)
             on-click-prop on-click
             :data-goal-id goal-id
@@ -113,7 +115,10 @@
   (cta {:label "hey"}))
 
 
-(defn icon [icon & [{:btn/keys [title managed-colors? danger? active? on-click round?] :as opts}]]
+(defn
+  ^{:deprecated true}
+  icon
+  [icon & [{:btn/keys [title managed-colors? danger? active? on-click round?] :as opts}]]
   [:button
    {:title (or title (name icon))
     :class (bem/bem-str :button :icon

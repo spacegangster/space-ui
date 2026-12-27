@@ -1,5 +1,5 @@
 (ns space-ui.ui-logic.user-intents
-  (:require [commons.constants.keycodes :as kc]
+  (:require [space-ui.const.keycodes :as kc]
             [space-ui.util.dom :as dom]))
 
 
@@ -66,11 +66,13 @@
   [^js react-evt]
   (let [t          (.-target react-evt)
         dataset    (aget t "dataset")
+        text-mode? (boolean (if dataset (aget dataset "textMode")))
         keycode-kw (react-evt->keycode-kw react-evt)
         eid        (dom/evt->entity-id react-evt)
+        ;; todo #easy extract value extraction into a separate fn
         v (cond
             (#{"INPUT" "TEXTAREA"} (.-tagName t)) (.-value t)
-            (aget dataset "textMode") (.-textContent t)
+            text-mode? (.-textContent t)
             :else (.-innerHTML t))
         intent (interpret-user-intent v react-evt)]
 
@@ -88,8 +90,10 @@
        :evt/data       (some-> dataset dom/dataset->clj-raw)})))
 
 
-(defn handle-intent-with-intents-map [intents react-key-evt]
+(defn handle-intent-with-intents-map
+  "A handler that returns :intent/passed leaves the key to the browser: Tab goes on."
+  [intents react-key-evt]
   (let [evt (some-> react-key-evt key-down-evt->intent-evt)]
     (when-let [intent-handler (get intents (:evt/intent evt))]
-      (.preventDefault react-key-evt)
-      (intent-handler evt))))
+      (when-not (= :intent/passed (intent-handler evt))
+        (.preventDefault react-key-evt)))))
