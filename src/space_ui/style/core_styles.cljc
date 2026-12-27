@@ -455,35 +455,30 @@
      :border-right  (prim/border-solid cc/hsl-btn-border-drk)
      :border-bottom (prim/border-solid cc/hsl-btn-border-drk)}))
 
-(def cta-grad-lod--default
+(defn- calc-cta-gradient [from to lighter]
   (prim/linear-gradient
     :gradient/to-right
-    (prim/hsl-str (cc/add cc/hsl-btn-bg-cta-blue {:l 10}))
-    (prim/hsl-str (cc/add cc/hsl-btn-bg-cta-blue-2 {:l 10}))))
+    (prim/hsl-str (cc/add from {:l lighter}))
+    (prim/hsl-str (cc/add to {:l lighter}))))
 
-(def cta-grad-lod--hover
-  (prim/linear-gradient
-    :gradient/to-right
-    (prim/hsl-str (cc/add cc/hsl-btn-bg-cta-blue {:l 15}))
-    (prim/hsl-str (cc/add cc/hsl-btn-bg-cta-blue-2 {:l 15}))))
+(def ^:private calc-cta-gradient--lod
+  (partial calc-cta-gradient cc/hsl-btn-bg-cta-blue cc/hsl-btn-bg-cta-blue-2))
 
-(def cta-grad-lod--active
-  (prim/linear-gradient
-    :gradient/to-right
-    (prim/hsl-str (cc/add cc/hsl-btn-bg-cta-blue {:l 20}))
-    (prim/hsl-str (cc/add cc/hsl-btn-bg-cta-blue-2 {:l 20}))))
+(def ^:private calc-cta-gradient--dol
+  (partial calc-cta-gradient cc/hsl-btn-bg-cta--dol cc/hsl-btn-bg-cta-2--dol))
 
-(def cta-grad-dol--default
-  (prim/linear-gradient
-    :gradient/to-right
-    (prim/hsl-str (cc/add cc/hsl-btn-bg-cta-blue {:l 5}))
-    (prim/hsl-str (cc/add cc/hsl-btn-bg-cta-blue-2 {:l 8}))))
-
-(def cta-grad-dol--active
-  (prim/linear-gradient
-    :gradient/to-right
-    (prim/hsl-str (cc/mult cc/hsl-btn-bg-cta-blue {:l 1.4}))
-    (prim/hsl-str (cc/mult cc/hsl-btn-bg-cta-blue-2 {:l 1.4}))))
+(def style-rules-cta
+  "The blue button: pale with dark text on a light pane, deeper with light text on a dark one.
+   Comes after the rules of a plain button."
+  (list
+    [".ui-v4-button.ui-v4-button--cta"
+     {:background (calc-cta-gradient--lod 10)}
+     ["&:hover" {:background (calc-cta-gradient--lod 15)}]
+     ["&:active" {:background (calc-cta-gradient--lod 20)}]]
+    [".ui-v4-button--cta.ui-v4-button--dol.ui-v4-button"
+     {:background (calc-cta-gradient--dol 0)}
+     ["&:hover" {:background (calc-cta-gradient--dol 4)}]
+     ["&:active" {:background (calc-cta-gradient--dol 8)}]]))
 
 
 ;;; UI v4 style-rules (split by component for maintainability) ;;;
@@ -624,13 +619,7 @@
     #_style-rules-btn-dotted-glow
 
     [:.ui-v4-button
-     (seq mixin:v4-button)
-     [:&--cta
-      {:background cta-grad-lod--default}
-      ["&:hover"
-       {:background cta-grad-lod--hover}]
-      ["&:active"
-       {:background cta-grad-lod--active}]]]
+     (seq mixin:v4-button)]
     ;; Icon-only buttons use `color: inherit` but global `.svg-icon` forces LOD fill —
     ;; combined modifier restores DOL stroke/fill after `.ui-v4-button--dol` loses to `--icon`.
     [".ui-v4-button--icon.ui-v4-button--dol"
@@ -644,11 +633,7 @@
      {:fill   cc/hsl-state-error
       :stroke cc/hsl-state-error}]
 
-    [:.ui-v4-button--cta.ui-v4-button--dol
-     {:background cta-grad-dol--default}
-     ["&:active"
-      {:color (cc/add cc/hsl-text-base-dol {:l 5})}
-      {:background cta-grad-dol--active}]]))
+    style-rules-cta))
 
 
 (def style-rules-inputs

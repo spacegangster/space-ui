@@ -59,7 +59,8 @@
 (def ^:private swatches
   [["hsl-text-base-lod" cc/hsl-text-base-lod "Text on a dark pane"]
    ["hsl-text-base-dol" cc/hsl-text-base-dol "Text on a light pane"]
-   ["hsl-btn-bg-cta-blue-2" cc/hsl-btn-bg-cta-blue-2 "The one thing to press"]
+   ["hsl-btn-bg-cta-2--dol" cc/hsl-btn-bg-cta-2--dol "The one thing to press, light pane"]
+   ["hsl-btn-bg-cta-blue-2" cc/hsl-btn-bg-cta-blue-2 "The same, dark pane"]
    ["hsl-bulb" cc/hsl-bulb "A lamp"]
    ["hsl-yellow-btn-bg" cc/hsl-yellow-btn-bg "All done"]
    ["hsl-state-success" cc/hsl-state-success "Went well"]

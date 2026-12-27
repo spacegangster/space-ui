@@ -17,17 +17,8 @@
 (def style-rules
   (list
     [:.ui-v4-button
-     (seq cs/mixin:v4-button)
-     [:&--cta
-      {:background cs/cta-grad-lod--default}
-      ["&:hover"
-       {:background cs/cta-grad-lod--hover}]
-      ["&:active"
-       {:background cs/cta-grad-lod--active}]]]
-    [:.ui-v4-button--cta.ui-v4-button--dol
-     {:background cs/cta-grad-dol--default}
-     ["&:active"
-      {:background cs/cta-grad-dol--active}]]))
+     (seq cs/mixin:v4-button)]
+    cs/style-rules-cta))
 
 
 (defn- pane->dol?

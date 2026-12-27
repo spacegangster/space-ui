@@ -1,5 +1,9 @@
 # Changes
 
+# 2026-12-27 Sunday, 1.0.1
+- button : on a light pane the blue one is paler, so its dark text reads; on a dark pane it is as it was
+- cards : the menu marks the section in view
+
 # 2026-12-27 Sunday, 1.0.0
 The design system of Lightpad's new interface moved in.
 - style/color-core, panes, spacings, font-config, core-styles, form-styles, motion : colours, ink and paper, the light on a pane, measures, type

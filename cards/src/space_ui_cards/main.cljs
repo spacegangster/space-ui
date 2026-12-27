@@ -56,6 +56,7 @@
      [:a {:text-decoration :none :opacity 0.7 :padding :4px :margin "0 -4px"
           :transition "opacity .1s ease-in-out" :border-radius :4px}
       ["&:hover" {:opacity 0.95}]
+      ["&[aria-current]" {:opacity 0.99 :font-weight 600}]
       ["&:focus-visible" cs/mixin:glow--focus {:opacity 0.95}]]]
     [:.main {:display :grid :gap (sc/d-step-x-px 10)}]
 
@@ -174,6 +175,28 @@
 (defonce ^:private atom:ground-id
   (rc/atom (or (keyword (read-param "ground")) :lake)))
 
+(defonce ^:private atom:group-id (rc/atom (:group/id (first cards/groups))))
+
+(defn- get-group-id-at
+  "The last group that has begun above the line, the first one before that. `tops` is [[id top] …] down the page"
+  [tops line]
+  (or (first (last (take-while #(<= (second %) line) tops)))
+      (ffirst tops)))
+(assert (= ["a" "a" "b"] (map #(get-group-id-at [["a" 100] ["b" 500]] %) [0 100 500])))
+
+(defn- track-group! []
+  (when-let [tops (seq (for [{:group/keys [id]} cards/groups
+                             :let [el (js/document.getElementById id)]
+                             :when el]
+                         [id (.-top (.getBoundingClientRect el))]))]
+    (let [scroller js/document.documentElement
+          at-end?  (and (pos? js/window.scrollY)
+                        (<= (.-scrollHeight scroller) (+ 2 js/window.scrollY js/window.innerHeight)))]
+      (reset! atom:group-id
+              (if at-end?
+                (first (last tops))
+                (get-group-id-at tops (* 0.3 js/window.innerHeight)))))))
+
 (defn- card-block [{:card/keys [id name about code bare? face]} pane-style]
   [:article.card {:id id :class (when-not bare? (cs/calc-pane-class pane-style))}
    [:div.card__words
@@ -192,11 +215,16 @@
       [:i {:style {:background (grounds/->css ground)}}]
       name])])
 
+(defn- menu []
+  ;; read before the loop: Reagent doesn't see what a lazy one reads
+  (let [current-id @atom:group-id]
+    [:nav.menu {:aria-label "Cards"}
+     (for [{:group/keys [id name]} cards/groups]
+       ^{:key id} [:a {:href (str "#" id) :aria-current (when (= id current-id) "location")} name])]))
+
 (defn- whole [pane-style ground-id]
   [:div.columns
-   [:nav.menu {:aria-label "Cards"}
-    (for [{:group/keys [id name]} cards/groups]
-      ^{:key id} [:a {:href (str "#" id)} name])]
+   [menu]
    [:main.main
     [:header.intro
      [:h1 "space-ui"]
@@ -233,4 +261,7 @@
   (some-> (seq (subs js/location.hash (min 1 (count js/location.hash))))
           (->> (apply str))
           js/document.getElementById
-          .scrollIntoView))
+          .scrollIntoView)
+  (js/window.addEventListener "scroll" track-group! #js {:passive true})
+  (js/window.addEventListener "resize" track-group!)
+  (track-group!))

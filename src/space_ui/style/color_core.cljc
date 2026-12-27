@@ -220,6 +220,9 @@
 
 (def hsl-btn-bg-cta-blue     {:h 210, :s 80, :l 63, :a 0.66})
 (def hsl-btn-bg-cta-blue-2   {:h 210, :s 80, :l 53, :a 0.76})
+;; the blue button on a light pane, from its left to its right
+(def hsl-btn-bg-cta--dol     {:h 208, :s 90, :l 85, :a 0.92})
+(def hsl-btn-bg-cta-2--dol   {:h 210, :s 88, :l 78, :a 0.92})
 (def hsl-btn-cta-bg          {:h hb, :s 98, :l 94, :a 0.11})
 (def hsl-btn-glow            {:h hb, :s 98, :l 94, :a 0.10})
 (def hsl-yellow-btn-bg       {:h 47, :s 100, :l 54})
