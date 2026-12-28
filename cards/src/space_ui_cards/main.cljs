@@ -237,6 +237,9 @@
 (defn- code-line []
   [:div.intro__code
    [:a {:href url:github} "The code on GitHub"]
+   [badge {:badge/path  "actions/workflow/status/spacegangster/space-ui/tests.yml?branch=master&label=tests"
+           :badge/label "Whether the tests pass"
+           :badge/href  (str url:github "/actions/workflows/tests.yml")}]
    [badge {:badge/path  "stars/spacegangster/space-ui?style=flat&label=stars&color=555"
            :badge/label "Stars on GitHub"
            :badge/href  (str url:github "/stargazers")}]])

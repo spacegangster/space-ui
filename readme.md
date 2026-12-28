@@ -1,5 +1,6 @@
 # space-ui
 
+[![tests](https://img.shields.io/github/actions/workflow/status/spacegangster/space-ui/tests.yml?branch=master&label=tests)](https://github.com/spacegangster/space-ui/actions/workflows/tests.yml)
 [![stars](https://img.shields.io/github/stars/spacegangster/space-ui?style=flat&label=stars&color=555)](https://github.com/spacegangster/space-ui/stargazers)
 
 A design system and a set of components for ClojureScript, built around light. Panes of tinted glass lie on a
