@@ -38,16 +38,19 @@
        :min-height      0
        :overflow        :hidden}
       [">*" {:flex :none}]]]
+    ;; only the slide is cut: once open, a control's glow goes over the edge
+    [".fold--settled > .fold__inner" {:overflow :visible}]
     (gs/at-media {:prefers-reduced-motion :reduce}
       [:.fold {:transition :none}])))
 
 
 (defn calc-phase
   "phase: :phase/closed is not on the page, :phase/entering is there and has no height yet,
-   :phase/open, :phase/leaving is on its way out."
+   :phase/open is opening, :phase/settled has opened, :phase/leaving is on its way out."
   [phase open? still?]
   (cond
-    (and open? (or still? (= :phase/leaving phase))) :phase/open
+    (and open? still?)         :phase/settled
+    (and open? (= :phase/leaving phase)) :phase/open
     open?                      (if (= :phase/closed phase) :phase/entering phase)
     still?                     :phase/closed
     (= :phase/closed phase)    :phase/closed
@@ -55,16 +58,25 @@
     :else                      :phase/leaving))
 
 (assert (= :phase/entering (calc-phase :phase/closed true false)))
-(assert (= :phase/open (calc-phase :phase/closed true true)))
+(assert (= :phase/settled (calc-phase :phase/closed true true)))
 (assert (= :phase/open (calc-phase :phase/leaving true false)))
-(assert (= :phase/leaving (calc-phase :phase/open false false)))
+(assert (= [:phase/open :phase/settled] (map #(calc-phase % true false) [:phase/open :phase/settled])))
+(assert (= [:phase/leaving :phase/leaving] (map #(calc-phase % false false) [:phase/open :phase/settled])))
 
 
 (defn face [{:fold/keys [open?]} _content]
-  (let [atom:phase   (rc/atom (if open? :phase/open :phase/closed))
+  (let [atom:phase   (rc/atom (if open? :phase/settled :phase/closed))
         atom:content (volatile! nil) ; what is on its way out has no new content
         atom:still?  (volatile! nil)
         atom:timer   (volatile! nil)
+        go!          (fn [phase]
+                       (js/clearTimeout @atom:timer)
+                       (reset! atom:phase phase)
+                       (when-let [next-phase ({:phase/open    :phase/settled
+                                               :phase/leaving :phase/closed} phase)]
+                         (vreset! atom:timer
+                                  (js/setTimeout #(reset! atom:phase next-phase)
+                                                 anim/fold-duration-ms))))
         step!        (fn [this]
                        (let [{:fold/keys [open? still?]} (rc/props this)
                              ;; the change that ends the stillness is a part of it
@@ -73,16 +85,11 @@
                              phase+ (calc-phase phase open? calm?)]
                          (vreset! atom:still? still?)
                          (when (not= phase phase+)
-                           (js/clearTimeout @atom:timer)
-                           (reset! atom:phase phase+)
-                           (when (= :phase/leaving phase+)
-                             (vreset! atom:timer
-                                      (js/setTimeout #(reset! atom:phase :phase/closed)
-                                                     anim/fold-duration-ms))))
+                           (go! phase+))
                          (when (= :phase/entering phase)
                            ;; the browser has to have seen it closed
                            (some-> ^js (rdom/dom-node this) .-offsetHeight)
-                           (reset! atom:phase (if open? :phase/open :phase/closed)))))]
+                           (go! (if open? :phase/open :phase/closed)))))]
     (rc/create-class
       {:display-name           "Fold"
        :component-did-mount    (fn [this] (vreset! atom:still? (:fold/still? (rc/props this))))
@@ -95,7 +102,8 @@
            (when-not (= :phase/closed phase)
              [:div
               (cfa/data 'space-ui.fold/face
-                        (cond-> {:class (bem/bem-str :fold {:open    (= :phase/open phase)
+                        (cond-> {:class (bem/bem-str :fold {:open    (contains? #{:phase/open :phase/settled} phase)
+                                                            :settled (= :phase/settled phase)
                                                             :leaving (= :phase/leaving phase)
                                                             :still   still?})}
                           (= :phase/leaving phase) (assoc :inert "")))

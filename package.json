@@ -1,10 +1,11 @@
 {
   "name": "space-ui",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
-  "description": "The dev cards of space-ui, a design system in ClojureScript",
+  "description": "A design system and components for ClojureScript, built around light",
   "license": "MIT",
   "scripts": {
+    "test": "shadow-cljs compile test && node target/test.js",
     "cards": "shadow-cljs watch cards",
     "page": "shadow-cljs release cards --config-merge '{:output-dir \"docs/js\"}' && cp cards/public/index.html docs/index.html"
   },

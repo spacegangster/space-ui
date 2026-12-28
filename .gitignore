@@ -3,3 +3,5 @@ node_modules/
 # a machine may ignore every public/
 !cards/public/
 cards/public/js/
+target/
+.cpcache/

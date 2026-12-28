@@ -1,7 +1,10 @@
 # space-ui
 
-A design system in ClojureScript: panes of tinted glass, light instead of borders, inputs, marks and
-the measures they are built from. The interface of [Lightpad](https://lightpad.ai) is made of it.
+[![stars](https://img.shields.io/github/stars/spacegangster/space-ui?style=flat&label=stars&color=555)](https://github.com/spacegangster/space-ui/stargazers)
+
+A design system and a set of components for ClojureScript, built around light. Panes of tinted glass lie on a
+gradient, and what you point at, edit or choose lights up. It is written with Reagent and Garden, and the interface of
+[Lightpad](https://lightpad.ai) is made of it.
 
 **[See the cards](https://spacegangster.github.io/space-ui/)**, all of them live, on five grounds.
 
@@ -93,9 +96,17 @@ npm run cards     # http://localhost:8790, follows your edits
 npm run page      # writes the page for GitHub Pages to docs/
 ```
 
+```bash
+npm test                    # the tests in JavaScript
+clojure -M:test             # the same on the JVM, and what a server draws
+bash cards/check-page.sh    # after npm run page: does every card appear in a browser
+```
+
+GitHub runs all three after every push.
+
 `?card=checkbox` shows one card alone, `?ground=salt` lays it on another ground.
 
-The code is developed inside Lightpad and copied here. What changed: [changelog.md](changelog.md).
+The code is developed inside Lightpad and copied here, so a change made here has to be taken over there. Lightpad has more tests of it, in a browser. What changed: [changelog.md](changelog.md).
 
 
 ## Support

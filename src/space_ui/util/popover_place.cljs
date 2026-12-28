@@ -45,12 +45,14 @@
 
 (defn measure-place
   "Where popup `el` goes now for `anchor`, both DOM elements: `place`, with :down?,
-   whether it is below the anchor. :align as in `place`; :was-down? is the :down? of
+   whether it is below the anchor. :align as in `place`; :within, an element around the
+   anchor whose left and right edges count instead of the anchor's; :was-down? is the :down? of
    the last time, nil at first."
-  [^js anchor ^js el {:keys [align was-down?]}]
+  [^js anchor ^js el {:keys [align within was-down?]}]
   (let [r  (.getBoundingClientRect anchor)
+        x  (.getBoundingClientRect (or within anchor))
         h  (.-offsetHeight el)
-        at (place {:top (.-top r) :bottom (.-bottom r) :left (.-left r) :right (.-right r)}
+        at (place {:top (.-top r) :bottom (.-bottom r) :left (.-left x) :right (.-right x)}
                   (.-offsetWidth el) h
                   (.-innerWidth js/window) (.-innerHeight js/window)
                   align)

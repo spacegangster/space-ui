@@ -7,6 +7,19 @@
   (some-> react-synth-evt (.-keyCode) kc/kc->kw))
 
 
+(def ^:private apple?
+  (boolean (re-find #"Mac|iPhone|iPad" (or js/navigator.platform ""))))
+
+(defn command-key?
+  "Command on Apple's machines, Control on the others, and no other key with it.
+   Control+K deletes to the end of the line on a Mac"
+  [^js key-evt]
+  (and (if apple? (.-metaKey key-evt) (.-ctrlKey key-evt))
+       (not (if apple? (.-ctrlKey key-evt) (.-metaKey key-evt)))
+       (not (.-altKey key-evt))
+       (not (.-shiftKey key-evt))))
+
+
 (defn- interpret-user-intent
   [^js/String target-value ^js react-synth-evt]
   (let [shift?           (.-shiftKey react-synth-evt)
@@ -22,6 +35,8 @@
       ::kc/comma        (if (= key* ",") :intents/comma)
       ::kc/arrow-down   :intents/focus-down
       ::kc/arrow-up     :intents/focus-up
+      ::kc/j            (if (command-key? react-synth-evt) :intents/item-below)
+      ::kc/k            (if (command-key? react-synth-evt) :intents/item-above)
       ::kc/arrow-left   (if (= 0 cursor-position) :intents/focus-prev)
       ::kc/arrow-right  (if (= v-length cursor-position) :intents/focus-next)
       ::kc/semicolon    (case key*

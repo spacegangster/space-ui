@@ -190,6 +190,13 @@
       [:.svg-icon--sign-out
        (mixins/size :28px)
        {:transform "rotateZ(180deg)"}]
+      ;; after the rules by name, whose sizes it keeps. Directions are drawn, not turned
+      [:.svg-icon--fitted
+       {:transform :none}
+       [:>svg
+        ["*" {:vector-effect :non-scaling-stroke}]]]
+      [:.svg-icon--fitted.svg-icon--outline>svg
+       {:fill :none}]
       [:.svg-icon--danger
        mixins/icon--danger]
 

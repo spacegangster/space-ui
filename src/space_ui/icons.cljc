@@ -268,15 +268,32 @@
        :clj  (let [size (if (number? size) (str size "px") (name size))]
                (str "width: " size "; height: " size)))))
 
+(defonce ^{:private true :doc "Options under those of every icon"} atom:look (atom nil))
+
+(defn set-look!
+  "How the icons of an app are drawn when they don't say so themselves, set once, at its start:
+   {:icon/line :line/fine, :icon/fitted? true}. Without it a name gives its older drawing"
+  [look]
+  (reset! atom:look look))
+
+(defn- with-look
+  "A fitted one takes a line only if it has a drawing for it: the others stay as they are.
+   nil says nothing: a button passes on the line it was not given"
+  [opts icon-name]
+  (let [opts (merge-with #(if (nil? %2) %1 %2) @atom:look opts)]
+    (cond-> opts
+      (and (:icon/fitted? opts) (not (icons-lined/icons icon-name))) (dissoc :icon/line :icon/fitted?)
+      (nil? (:icon/line opts)) (dissoc :icon/fitted?))))
+
 (defn- outline? [icon-name opts]
   (if (and (:icon/line opts) (icons-lined/icons icon-name))
     (not (icons-lined/filled-ids icon-name))
     (:icon/outline? opts (contains? outline-icon-ids icon-name))))
 
 (defn- ->class-name
-  "The styles by an icon's name are measured for its older drawing"
-  [icon-name line]
-  (if (and line (icons-lined/icons icon-name)) :lined icon-name))
+  "The styles by an icon's name are measured for its older drawing. A fitted one is as big, and takes them"
+  [icon-name line fitted?]
+  (if (and line (not fitted?) (icons-lined/icons icon-name)) :lined icon-name))
 
 (defn- resolve-icon [icon-name]
   (if (vector? icon-name)
@@ -299,28 +316,30 @@
 
 (defn- ->lined
   "What :icon/line asks for: the name's drawing of the one hand if it has one, with that line"
-  [svg icon-name line]
-  (set-line (get icons-lined/icons icon-name svg) line))
+  [svg icon-name line fitted?]
+  (cond-> (set-line (get icons-lined/icons icon-name svg) line)
+    fitted? (icons-lined/fit icon-name)))
 
 (defn icon
   "The first is the name of an icon or the icon itself, as hiccup; then :icon/name gives the class,
    and :icon/outline? says that nothing may fill its insides.
-   :icon/line, :line/fine or :line/bold, is how thick its line is"
+   :icon/line, :line/fine or :line/bold, is how thick its line is.
+   :icon/fitted? draws it as big as the older drawing, its line stays that many pixels at any size"
   ([icon-name-or-v] (icon icon-name-or-v {}))
-  ([icon-name-or-v
-    {:icon/keys [size line colorscheme? svg-params title mods inline?]
-     :keys      [active? danger? :icon/no-stroke-width?] :as opts}]
+  ([icon-name-or-v opts]
    (let [icon-name (if (keyword? icon-name-or-v)
                      icon-name-or-v
                      (:icon/name opts))
+         {:icon/keys [size line fitted? colorscheme? svg-params title mods inline?]
+          :keys      [active? danger? :icon/no-stroke-width?] :as opts} (with-look opts icon-name)
          icon      (cond-> (resolve-icon icon-name-or-v)
-                     line (->lined icon-name line))
+                     line (->lined icon-name line fitted?))
          active?   (or active? (:icon/active? opts))
          danger?   (or danger? (:icon/danger? opts))
-         mods2     (-> (dissoc opts :icon/name :icon/line :icon/size :icon/svg-params :icon/mods :active? :danger? :icon/inline?
+         mods2     (-> (dissoc opts :icon/name :icon/line :icon/fitted? :icon/size :icon/svg-params :icon/mods :active? :danger? :icon/inline?
                                :icon/css-class :icon/title :icon/colorscheme? :icon/outline?))
-         css-class (bem/join (bem/bem-str :svg-icon (->class-name icon-name line) mods mods2
-                                          {:outline (outline? icon-name opts)})
+         css-class (bem/join (bem/bem-str :svg-icon (->class-name icon-name line fitted?) mods mods2
+                                          {:outline (outline? icon-name opts) :fitted fitted?})
                              (if colorscheme? "g-colorscheme-control-icon")
                              (if inline? "g-display-ib")
                              (if active? "g-active")
@@ -334,23 +353,23 @@
 
 (defn icon2
   "The same with everything in one map; :icon/svg is an icon of your own, under the :icon/name"
-  [{icon-name :icon/name
-    :icon/keys
-    [size title line
-     mods      ; vector or a map of bem modifiers
-     colorscheme? active? danger? on-click]
-    :keys     [:icon/no-stroke-width?
-               :icon/viewbox
-               :icon/svg-params]
-    :as       opts}]
-  (let [css-class (bem/join
-                    (bem/bem-str :svg-icon (->class-name icon-name line) {::active active?, ::danger danger?} mods
-                                 {:outline (outline? icon-name opts)})
+  [{icon-name :icon/name :as opts}]
+  (let [{:icon/keys
+         [size title line fitted?
+          mods      ; vector or a map of bem modifiers
+          colorscheme? active? danger? on-click]
+         :keys     [:icon/no-stroke-width?
+                    :icon/viewbox
+                    :icon/svg-params]
+         :as       opts} (with-look opts icon-name)
+        css-class (bem/join
+                    (bem/bem-str :svg-icon (->class-name icon-name line fitted?) {::active active?, ::danger danger?} mods
+                                 {:outline (outline? icon-name opts) :fitted fitted?})
                     (if colorscheme? :g-colorscheme-control-icon)
                     (if danger? :g-danger)
                     (if active? :g-active))
         icon-base (cond-> (or (:icon/svg opts) (resolve-icon icon-name))
-                    line (->lined icon-name line))]
+                    line (->lined icon-name line fitted?))]
 
     [:div {:style    (->size-style size)
            :on-click on-click

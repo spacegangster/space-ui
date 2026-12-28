@@ -1,5 +1,14 @@
 # Changes
 
+# 2026-12-28 Monday, 1.2.0
+- fold : once open it no longer cuts the glow of what is in it
+- util/popover-place : :within, an element whose left and right edges count instead of the anchor's
+- ui-logic/user-intents : Command or Control with J and K, one down and one up
+- tests : they come along and run on GitHub after every push
+- cards : the page says what this is, and links to the code
+- icons/set-look! : the line of all icons of an app, set once; :icon/fitted? draws an icon as big as its older drawing
+- icons : a line of nil counts as none given, so an icon button takes the app's
+
 # 2026-12-27 Sunday, 1.1.0
 - icons : :icon/line, :line/fine or :line/bold, draws an icon in one hand with all the others; 32 of them are drawn anew for it
 - icons-older : the drawings a name gives without a line, in a file of their own; the cards don't show them

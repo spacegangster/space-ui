@@ -74,3 +74,22 @@
 (def filled-ids #{:icons/triangle-down-filled :icons/star-filled})
 
 (assert (every? icons filled-ids))
+
+(def id->fitted-side
+  "How much of the grid of 24 shows for a drawing to be as big as its older one, which filled its
+   box. Measured: the wider side of each, as a part of its viewBox"
+  {:icons/eraser 16.8 :icons/branches 17 :icons/star-filled 17.1 :icons/calendar 17.1 :icons/add-tag 18.3
+   :icons/triangle-down-filled 10.9 :icons/chevron-down 13.4 :icons/task-checkmark 15.4 :icons/settings 17.3
+   :icons/expand 22.3 :icons/chevron-left 13.4 :icons/repeat 22.1 :icons/reset 17.1 :icons/note 17.3
+   :icons/visibility 18.3 :icons/edit 15.9 :icons/close 12.9 :icons/arrow-down-dashed 17.1 :icons/reload 19.2
+   :icons/chevron-right 13.4 :icons/fullscreen 15 :icons/lock 22.2 :icons/add 15.4 :icons/star-blank 17.1
+   :icons/chevron-up 13.4 :icons/search 16.4 :icons/arrow-left-dashed 17.1 :icons/world 21.6 :icons/share 17.1
+   :icons/add-note 17.3 :icons/sign-out-2 15.7 :icons/arrow-right-dashed 17.1})
+
+(assert (= (set (keys icons)) (set (keys id->fitted-side))))
+
+(defn fit [svg icon-name]
+  (let [side (get id->fitted-side icon-name 24)
+        from (/ (- 24 side) 2)]
+    ;; the line reaches a little over the edge of the box, its ends are not to be cut
+    (update svg 1 assoc :viewBox (str from " " from " " side " " side) :overflow "visible")))

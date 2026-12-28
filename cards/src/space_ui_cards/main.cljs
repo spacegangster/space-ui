@@ -62,7 +62,11 @@
 
     [:.intro {:display :grid :gap spacings/gap:section-px}
      [:h1 fonts/type:display]
-     [:p {:max-width :56ch :font-size :20px :line-height 1.5}]]
+     [:p {:max-width :56ch :font-size :20px :line-height 1.5}]
+     ["p + p" fonts/type:body]
+     [:a {:text-decoration :underline :text-underline-offset :3px}]
+     [:&__code {:display :flex :flex-wrap :wrap :align-items :center :gap "8px 16px"}
+      [:img {:display :block :height :20px}]]]
     [:.grounds {:display :flex :flex-wrap :wrap :gap spacings/gap:related-px}
      [:button
       fonts/type:label
@@ -222,14 +226,32 @@
      (for [{:group/keys [id name]} cards/groups]
        ^{:key id} [:a {:href (str "#" id) :aria-current (when (= id current-id) "location")} name])]))
 
+(def ^:private url:github "https://github.com/spacegangster/space-ui")
+
+(defn- badge [{:badge/keys [path label href]}]
+  [:a {:href href}
+   [:img {:src    (str "https://img.shields.io/github/" path)
+          :alt    label
+          :height 20}]])
+
+(defn- code-line []
+  [:div.intro__code
+   [:a {:href url:github} "The code on GitHub"]
+   [badge {:badge/path  "stars/spacegangster/space-ui?style=flat&label=stars&color=555"
+           :badge/label "Stars on GitHub"
+           :badge/href  (str url:github "/stargazers")}]])
+
 (defn- whole [pane-style ground-id]
   [:div.columns
    [menu]
    [:main.main
     [:header.intro
      [:h1 "space-ui"]
-     [:p "Panes of tinted glass, light instead of borders, inputs and marks. The design system of "
-      [:a {:href "https://lightpad.ai"} "Lightpad"] ", in ClojureScript and Garden."]
+     [:p "A design system and a set of components for ClojureScript, built around light. Panes of tinted glass lie "
+      "on a gradient, and what you point at, edit or choose lights up."]
+     [:p "Written with Reagent and Garden for " [:a {:href "https://lightpad.ai"} "Lightpad"]
+      ", whose interface is made of it."]
+     [code-line]
      [ground-menu ground-id]]
     (for [{:group/keys [id name about cards]} cards/groups]
       ^{:key id}
